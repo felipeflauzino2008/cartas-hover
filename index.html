@@ -2,195 +2,131 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium 3D Card Stack</title>
+    <title>Card Stack Effect - Refined</title>
     <style>
-        :root {
-            --bg-gradient: radial-gradient(circle at center, #2e1a47 0%, #0f051d 100%);
-            --orange-vibrant: linear-gradient(135deg, #ff8c00 0%, #ff4500 100%);
-            --orange-glow: rgba(255, 69, 0, 0.4);
-            --card-white: rgba(255, 255, 255, 0.98);
-            --transition-main: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        * {
+        /* Fundo Roxo mais escuro */
+        body {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
-
-        body {
-            height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: var(--bg-gradient);
+            height: 100vh;
+            background-color: #1a0033; /* Roxo bem escuro */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
-            /* Perspectiva aumentada para efeito 3D mais profundo */
-            perspective: 2000px;
         }
 
+        /* Círculo Laranja maior */
         .circle-container {
-            position: relative;
-            width: 500px;
-            height: 500px;
-            background: var(--orange-vibrant);
+            width: 550px; /* Aumentado */
+            height: 550px; /* Aumentado */
+            background-color: #ff8c00; 
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 100px var(--orange-glow);
-            transition: var(--transition-main);
-            /* Preserva o ambiente 3D para os filhos */
-            transform-style: preserve-3d;
+            position: relative;
+            perspective: 1200px;
+            transition: background 0.5s ease;
         }
 
+        /* Container das cartas */
         .card-stack {
             position: relative;
-            width: 220px;
-            height: 300px;
-            transform-style: preserve-3d;
+            width: 150px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
+        /* Estilo das Cartas */
         .card {
             position: absolute;
-            width: 100%;
-            height: 100%;
-            background: var(--card-white);
-            border-radius: 15px;
-            padding: 25px;
+            width: 130px;
+            height: 180px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 20px;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            transition: var(--transition-main);
-            backface-visibility: hidden;
-            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            
+            /* Invertido para a DIREITA (rotateZ positivo) */
+            transform: rotateX(50deg) rotateZ(45deg);
         }
 
-        .card-content {
-            opacity: 0;
-            transition: var(--transition-main);
-            transform: translateZ(20px);
+        /* Texto: Invisível por padrão */
+        .card span {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+            opacity: 0; 
+            transition: opacity 0.3s ease;
+            pointer-events: none;
         }
 
-        .card h2 { color: #1a0b2e; margin-bottom: 10px; font-size: 1.4rem; }
-        .card p { color: #444; font-size: 0.9rem; line-height: 1.4; }
+        /* Configuração de Empilhamento e Opacidade (Repouso) */
+        .card-1 { z-index: 3; opacity: 1.0; }
+        .card-2 { 
+            z-index: 2; 
+            opacity: 0.75; 
+            transform: rotateX(50deg) rotateZ(45deg) translateZ(-30px) translateY(15px); 
+        }
+        .card-3 { 
+            z-index: 1; 
+            opacity: 0.50; 
+            transform: rotateX(50deg) rotateZ(45deg) translateZ(-60px) translateY(30px); 
+        }
 
-        /* =========================================
-           ESTADO INICIAL: Pilha 3D (45 graus)
-           ========================================= */
+        /* --- EFEITO HOVER (Ao passar o mouse no círculo) --- */
         
-        /* Carta 1 (Topo) */
-        .card:nth-child(1) {
-            z-index: 3;
-            transform: rotateX(45deg) rotateZ(-10deg) translateZ(60px);
-        }
-
-        /* Carta 2 (Meio) */
-        .card:nth-child(2) {
-            z-index: 2;
-            transform: rotateX(45deg) rotateZ(-10deg) translateZ(30px);
-            background: #f9f9f9;
-        }
-
-        /* Carta 3 (Base) */
-        .card:nth-child(3) {
-            z-index: 1;
-            transform: rotateX(45deg) rotateZ(-10deg) translateZ(0px);
-            background: #f0f0f0;
-        }
-
-        /* =========================================
-           ESTADO HOVER: Correção e Expansão
-           ========================================= */
-
         .circle-container:hover .card {
-            /* Reseta a inclinação para ficarem verticais */
-            rotate: 0deg;
-            opacity: 1;
-            background: var(--card-white);
-        }
-
-        /* Expansão lateral com espaçamento médio */
-        .circle-container:hover .card:nth-child(1) {
-            transform: rotateX(0deg) rotateZ(0deg) translateX(-260px) translateZ(100px);
-        }
-
-        .circle-container:hover .card:nth-child(2) {
-            transform: rotateX(0deg) rotateZ(0deg) translateX(0px) translateZ(100px);
-        }
-
-        .circle-container:hover .card:nth-child(3) {
-            transform: rotateX(0deg) rotateZ(0deg) translateX(260px) translateZ(100px);
-        }
-
-        .circle-container:hover .card-content {
+            transform: rotateX(0deg) rotateZ(0deg) translateZ(0);
             opacity: 1;
         }
 
-        /* Efeito de brilho no círculo ao abrir */
-        .circle-container:hover {
-            background: linear-gradient(135deg, #ff9f22 0%, #ff5e00 100%);
+        /* Espaçamento maior entre as folhas */
+        .circle-container:hover .card-1 {
+            transform: translateX(-180px); /* Afastado para esquerda */
         }
 
-        @media (max-width: 850px) {
-            .circle-container:hover .card:nth-child(1) { transform: rotateX(0deg) translateX(-180px) translateZ(50px) scale(0.9); }
-            .circle-container:hover .card:nth-child(3) { transform: rotateX(0deg) translateX(180px) translateZ(50px) scale(0.9); }
-            .circle-container:hover .card:nth-child(2) { transform: rotateX(0deg) scale(0.9); }
+        .circle-container:hover .card-2 {
+            transform: translateX(0); /* Centralizado */
         }
+
+        .circle-container:hover .card-3 {
+            transform: translateX(180px); /* Afastado para direita */
+        }
+
+        /* Mostrar texto apenas no Hover */
+        .circle-container:hover .card span {
+            opacity: 1;
+            transition-delay: 0.3s; /* Delay suave para o texto aparecer */
+        }
+
     </style>
 </head>
 <body>
 
-    <div class="circle-container" id="mainCircle">
+    <div class="circle-container">
         <div class="card-stack">
-            <div class="card">
-                <div class="card-content">
-                    <h2>Estratégia</h2>
-                    <p>Planejamento sólido para transformar ideias em realidade digital.</p>
-                </div>
+            <div class="card card-1">
+                <span>Informação Principal</span>
             </div>
-
-            <div class="card">
-                <div class="card-content">
-                    <h2>Design</h2>
-                    <p>Interfaces intuitivas focadas na melhor experiência do usuário.</p>
-                </div>
+            <div class="card card-2">
+                <span>Detalhes Técnicos</span>
             </div>
-
-            <div class="card">
-                <div class="card-content">
-                    <h2>Performance</h2>
-                    <p>Código otimizado para máxima velocidade e eficiência técnica.</p>
-                </div>
+            <div class="card card-3">
+                <span>Configurações</span>
             </div>
         </div>
     </div>
 
-    <script>
-        const circle = document.getElementById('mainCircle');
-        
-        circle.addEventListener('mousemove', (e) => {
-            const rect = circle.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            
-            // Reduzi a intensidade da rotação do JS para não conflitar com a pilha 3D
-            const rotateX = (y - centerY) / 30;
-            const rotateY = (centerX - x) / 30;
-            
-            circle.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-        });
-
-        circle.addEventListener('mouseleave', () => {
-            circle.style.transform = `rotateX(0deg) rotateY(0deg)`;
-        });
-    </script>
 </body>
 </html>
